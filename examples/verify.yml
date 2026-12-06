@@ -1,0 +1,18 @@
+# Copy to .github/workflows/verify.yml in an app repository.
+name: verify
+
+on:
+  push:
+    branches-ignore: [macverify-results]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    uses: RorySlingo/mac-verify/.github/workflows/verify.yml@main
+    # with:
+    #   config: .macverify.json
+    #   command: all
+    #   xcode: "16.4"

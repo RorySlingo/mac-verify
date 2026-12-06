@@ -1,0 +1,137 @@
+name: selftest
+
+# Proves macverify against real Xcode output: a passing app, a compile error on a
+# known line, and a failing test on a known line. Agents working on this repo can
+# read the outcome with scripts/mv-wait, exactly like a consumer repo.
+
+on:
+  push:
+    branches-ignore: [macverify-results]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: selftest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Build and test the portable core
+        run: swift test
+
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      MV: ${{ github.workspace }}/.build/release/macverify
+      OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          command -v xcodegen || brew install xcodegen
+
+      - name: Build macverify and run unit tests
+        run: |
+          mkdir -p "$OUT/tool"
+          swift build -c release 2>&1 | tee "$OUT/tool/build.log"
+          swift test 2>&1 | tee "$OUT/tool/test.log"
+
+      - name: A healthy app passes, with tests and a launch screenshot
+        working-directory: Fixtures/SampleApp
+        run: |
+          set +e
+          "$MV" all --out "$OUT/pass"
+          code=$?
+          set -e
+          cat "$OUT/pass/result.json"
+          test "$code" -eq 0
+          jq -e '.status == "succeeded"' "$OUT/pass/result.json"
+          jq -e '.tests.passed >= 2 and .tests.failed == 0' "$OUT/pass/result.json"
+          jq -e '.run.launched and (.run.crashed | not)' "$OUT/pass/result.json"
+          test -s "$OUT/pass/screenshots/launch.png"
+
+      - name: A compile error is reported with file and line
+        working-directory: Fixtures/SampleApp
+        run: |
+          cp ../Broken/BrokenCode.swift Sources/
+          set +e
+          "$MV" build --out "$OUT/broken"
+          code=$?
+          set -e
+          rm Sources/BrokenCode.swift
+          cat "$OUT/broken/result.json"
+          test "$code" -eq 1
+          jq -e '.status == "failed"' "$OUT/broken/result.json"
+          jq -e '[.diagnostics[] | select(.severity == "error" and .file == "Sources/BrokenCode.swift" and .line == 4)] | length >= 1' "$OUT/broken/result.json"
+          # Every error for that file must carry line 4, which checks the xcresult line offset too.
+          jq -e '[.diagnostics[] | select(.severity == "error" and (.file // "" | endswith("BrokenCode.swift")) and .line != 4)] | length == 0' "$OUT/broken/result.json"
+
+      - name: A failing test is reported with file and line
+        working-directory: Fixtures/SampleApp
+        run: |
+          cp ../Broken/FailingTests.swift Tests/
+          set +e
+          "$MV" test --out "$OUT/failing"
+          code=$?
+          set -e
+          rm Tests/FailingTests.swift
+          cat "$OUT/failing/result.json"
+          test "$code" -eq 1
+          jq -e '.tests.failed >= 1' "$OUT/failing/result.json"
+          jq -e '[.tests.failures[] | select((.test | contains("testDeliberateFailure")) and .file == "Tests/FailingTests.swift" and .line == 8)] | length == 1' "$OUT/failing/result.json"
+
+      - name: Job summary
+        if: always()
+        run: |
+          for d in pass broken failing; do
+            if [ -f "$OUT/$d/summary.md" ]; then
+              echo "### Fixture: $d" >> "$GITHUB_STEP_SUMMARY"
+              cat "$OUT/$d/summary.md" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selftest-${{ github.sha }}
+          path: |
+            out/**
+            !out/**/xcresult/**
+          retention-days: 7
+
+      - name: Publish results for agents (read them with scripts/mv-wait)
+        if: always() && github.event_name == 'push'
+        run: |
+          mkdir -p "$OUT"
+          if [ "${{ job.status }}" = "success" ]; then echo succeeded > "$OUT/status"; else echo failed > "$OUT/status"; fi
+          {
+            echo "## selftest: $(cat "$OUT/status" | tr a-z A-Z)"
+            echo "Each fixture's result.json is in pass/, broken/ and failing/. A fixture can say \"failed\" on purpose; the selftest status is what counts."
+            echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            for d in pass broken failing; do
+              if [ -f "$OUT/$d/summary.md" ]; then echo; echo "### Fixture: $d"; cat "$OUT/$d/summary.md"; fi
+            done
+            if [ "$(cat "$OUT/status")" != succeeded ]; then
+              for f in build test; do
+                if [ -f "$OUT/tool/$f.log" ]; then
+                  echo; echo "### macverify swift $f (errors and last lines)"; echo '```'
+                  grep -E "error:|failed|FAIL" "$OUT/tool/$f.log" | head -40 || true
+                  echo "..."; tail -25 "$OUT/tool/$f.log"; echo '```'
+                fi
+              done
+            fi
+          } > "$OUT/summary.md"
+          scripts/publish-results "$OUT"

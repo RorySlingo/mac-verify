@@ -1,0 +1,7 @@
+.build/
+.swiftpm/
+.macverify/
+macverify-out/
+out/
+*.xcresult
+.DS_Store

@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Publishes a macverify output directory to the results branch at results/<commit>/,
+# so agents can read it with nothing but git (see scripts/mv-wait).
+#
+# usage: publish-results <out-dir>
+# env:   MACVERIFY_RESULTS_BRANCH (default macverify-results)
+#        GITHUB_SHA (default: git rev-parse HEAD)
+#
+# Copies everything except .xcresult bundles and keeps only the last 400 lines of
+# each log. Each commit writes its own folder, so concurrent runs never conflict.
+set -euo pipefail
+
+OUT=${1:?usage: publish-results <out-dir>}
+BRANCH=${MACVERIFY_RESULTS_BRANCH:-macverify-results}
+SHA=${GITHUB_SHA:-$(git rev-parse HEAD)}
+REMOTE=${MACVERIFY_REMOTE:-origin}
+
+if [ ! -d "$OUT" ]; then
+  echo "publish-results: $OUT does not exist" >&2
+  exit 1
+fi
+
+STAGE=$(mktemp -d)
+WORKTREE=$(mktemp -d)
+trap 'git worktree remove --force "$WORKTREE" >/dev/null 2>&1 || true; rm -rf "$STAGE"' EXIT
+
+# Stage a trimmed copy.
+DEST="$STAGE/results/$SHA"
+mkdir -p "$DEST"
+(cd "$OUT" && find . -type d -name '*.xcresult' -prune -o -type f -print) | while IFS= read -r f; do
+  mkdir -p "$DEST/$(dirname "$f")"
+  case "$f" in
+    *.log) tail -n 400 "$OUT/$f" > "$DEST/$f" ;;
+    *) cp "$OUT/$f" "$DEST/$f" ;;
+  esac
+done
+cat > "$DEST/meta.txt" <<EOF
+commit=$SHA
+ref=${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD)}
+run=${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-}
+published=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+EOF
+
+git config user.name >/dev/null || git config user.name "macverify"
+git config user.email >/dev/null || git config user.email "macverify@users.noreply.github.com"
+
+rm -rf "$WORKTREE"
+if git ls-remote --exit-code "$REMOTE" "refs/heads/$BRANCH" >/dev/null 2>&1; then
+  git fetch --quiet --depth 1 "$REMOTE" "+refs/heads/$BRANCH:refs/remotes/$REMOTE/$BRANCH"
+  git worktree add --quiet --detach "$WORKTREE" "$REMOTE/$BRANCH"
+else
+  git worktree add --quiet --detach "$WORKTREE"
+  git -C "$WORKTREE" checkout --quiet --orphan macverify-results-new
+  git -C "$WORKTREE" rm -rfq . >/dev/null 2>&1 || true
+  git -C "$WORKTREE" clean -fdxq
+  printf '# macverify results\n\nOne folder per commit under results/. Written by CI; read with scripts/mv-wait.\n' > "$WORKTREE/README.md"
+fi
+
+mkdir -p "$WORKTREE/results"
+rm -rf "$WORKTREE/results/$SHA"
+cp -R "$DEST" "$WORKTREE/results/$SHA"
+git -C "$WORKTREE" add -A
+git -C "$WORKTREE" commit --quiet -m "macverify: $(cat "$OUT/status" 2>/dev/null || echo unknown) for ${SHA:0:10}"
+
+for attempt in 1 2 3 4 5; do
+  if git -C "$WORKTREE" push --quiet "$REMOTE" "HEAD:refs/heads/$BRANCH"; then
+    echo "publish-results: results/$SHA on $BRANCH"
+    exit 0
+  fi
+  echo "publish-results: push rejected, rebasing (attempt $attempt)" >&2
+  sleep $((attempt * 2))
+  git -C "$WORKTREE" fetch --quiet --depth 50 "$REMOTE" "+refs/heads/$BRANCH:refs/remotes/$REMOTE/$BRANCH"
+  git -C "$WORKTREE" rebase --quiet "$REMOTE/$BRANCH"
+done
+echo "publish-results: could not push to $BRANCH" >&2
+exit 1

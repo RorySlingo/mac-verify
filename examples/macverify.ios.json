@@ -1,0 +1,6 @@
+{
+  "project": "MyApp.xcodeproj",
+  "scheme": "MyApp",
+  "device": "iPhone 16",
+  "run": { "bundleId": "com.example.myapp", "waitSeconds": 5, "screenshot": true }
+}

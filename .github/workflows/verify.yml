@@ -1,0 +1,140 @@
+name: macverify
+
+# Reusable workflow. In an app repository, add .github/workflows/verify.yml:
+#
+#   name: verify
+#   on:
+#     push:
+#       branches-ignore: [macverify-results]
+#     workflow_dispatch:
+#   permissions:
+#     contents: write
+#   jobs:
+#     verify:
+#       uses: RorySlingo/mac-verify/.github/workflows/verify.yml@main
+#
+# Results land in three places: the job summary, an artifact named macverify-<sha>,
+# and the macverify-results branch at results/<sha>/, which agents read with git alone.
+
+on:
+  workflow_call:
+    inputs:
+      config:
+        description: Path of the macverify config in the calling repository.
+        type: string
+        default: .macverify.json
+      command:
+        description: all, build, test or run.
+        type: string
+        default: all
+      runner:
+        type: string
+        default: macos-15
+      xcode:
+        description: Xcode version to select, such as "16.4". Empty keeps the runner default.
+        type: string
+        default: ""
+      tool-repository:
+        type: string
+        default: RorySlingo/mac-verify
+      tool-ref:
+        type: string
+        default: main
+      publish-results:
+        description: Push results to the macverify-results branch. Needs contents write permission.
+        type: boolean
+        default: true
+    outputs:
+      status:
+        description: succeeded, failed or error.
+        value: ${{ jobs.verify.outputs.status }}
+
+jobs:
+  verify:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    outputs:
+      status: ${{ steps.verify.outputs.status }}
+    concurrency:
+      group: macverify-${{ github.repository }}-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out macverify
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.tool-repository }}
+          ref: ${{ inputs.tool-ref }}
+          path: .macverify/tool
+
+      - name: Select Xcode
+        if: inputs.xcode != ''
+        run: sudo xcode-select -s "/Applications/Xcode_${{ inputs.xcode }}.app"
+
+      - name: Cache macverify build
+        uses: actions/cache@v4
+        with:
+          path: .macverify/tool/.build
+          key: macverify-tool-${{ runner.os }}-${{ hashFiles('.macverify/tool/Package.swift', '.macverify/tool/Sources/**') }}
+
+      - name: Build macverify
+        run: swift build -c release --package-path .macverify/tool
+
+      - name: Install XcodeGen if the config asks for it
+        run: |
+          if jq -e '.xcodegen == true' "${{ inputs.config }}" >/dev/null; then
+            command -v xcodegen || brew install xcodegen
+          fi
+
+      - name: Restore DerivedData
+        uses: actions/cache@v4
+        with:
+          path: .macverify/DerivedData
+          key: macverify-dd-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            macverify-dd-${{ runner.os }}-${{ github.ref_name }}-
+            macverify-dd-${{ runner.os }}-${{ github.event.repository.default_branch }}-
+
+      - name: Verify
+        id: verify
+        run: |
+          set +e
+          .macverify/tool/.build/release/macverify "${{ inputs.command }}" --config "${{ inputs.config }}" --out macverify-out
+          code=$?
+          set -e
+          if [ -f macverify-out/status ]; then status=$(cat macverify-out/status); else status=error; fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f macverify-out/summary.md ]; then cat macverify-out/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macverify-${{ github.sha }}
+          path: |
+            macverify-out/**
+            !macverify-out/xcresult/**
+          retention-days: 14
+
+      - name: Publish results to the macverify-results branch
+        if: always() && inputs.publish-results && github.event_name != 'pull_request'
+        run: |
+          if [ ! -f macverify-out/status ]; then
+            mkdir -p macverify-out
+            echo error > macverify-out/status
+            printf '## macverify: ERROR\nThe verifier did not finish. See %s\n' \
+              "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > macverify-out/summary.md
+          fi
+          .macverify/tool/scripts/publish-results macverify-out
+
+      - name: Fail when verification failed
+        if: steps.verify.outputs.code != '0'
+        run: |
+          echo "macverify: ${{ steps.verify.outputs.status }}"
+          exit 1

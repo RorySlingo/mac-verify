@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Waits for macverify results for a pushed commit, then prints them. Needs only git:
+# CI publishes each commit's results to the macverify-results branch.
+#
+# usage: mv-wait [commit] [--timeout SECONDS] [--interval SECONDS] [--json]
+#   commit      default HEAD; it must already be pushed
+#   --timeout   give up after this many seconds (default 1800)
+#   --interval  seconds between checks (default 20)
+#   --json      also print result.json
+#
+# Results are extracted to .macverify/results/<commit>/ (result.json, summary.md,
+# logs/, screenshots/, crashes/). Add .macverify/ to .gitignore.
+#
+# exit status: 0 succeeded, 1 failed, 2 verifier error, 3 timed out, 64 usage error
+#
+# Agents: run this in the background and keep working; it exits when results arrive.
+set -uo pipefail
+
+TIMEOUT=1800
+INTERVAL=20
+REV=HEAD
+SHOW_JSON=0
+REMOTE=${MACVERIFY_REMOTE:-origin}
+BRANCH=${MACVERIFY_RESULTS_BRANCH:-macverify-results}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --timeout) TIMEOUT=${2:?}; shift 2 ;;
+    --interval) INTERVAL=${2:?}; shift 2 ;;
+    --json) SHOW_JSON=1; shift ;;
+    -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -*) echo "mv-wait: unknown option $1" >&2; exit 64 ;;
+    *) REV=$1; shift ;;
+  esac
+done
+
+if ! SHA=$(git rev-parse --verify --quiet "$REV^{commit}"); then
+  echo "mv-wait: $REV is not a commit" >&2
+  exit 64
+fi
+SHORT=${SHA:0:10}
+
+if [ -z "$(git branch -r --contains "$SHA" 2>/dev/null)" ]; then
+  echo "mv-wait: warning: $SHORT is not on any remote-tracking branch. Push it, or CI will never verify it." >&2
+fi
+
+ROOT=$(git rev-parse --show-toplevel)
+DEST="$ROOT/.macverify/results/$SHA"
+START=$(date +%s)
+LAST_NOTE=$START
+
+while :; do
+  if git fetch --quiet --depth 1 "$REMOTE" "+refs/heads/$BRANCH:refs/remotes/$REMOTE/$BRANCH" 2>/dev/null \
+     && git cat-file -e "$REMOTE/$BRANCH:results/$SHA/status" 2>/dev/null; then
+    rm -rf "$DEST"
+    mkdir -p "$DEST"
+    git archive "$REMOTE/$BRANCH" "results/$SHA" | tar -x -C "$DEST" --strip-components=2
+    STATUS=$(tr -d '[:space:]' < "$DEST/status")
+    if [ -f "$DEST/summary.md" ]; then cat "$DEST/summary.md"; fi
+    if [ "$SHOW_JSON" = 1 ] && [ -f "$DEST/result.json" ]; then cat "$DEST/result.json"; fi
+    echo
+    echo "mv-wait: $STATUS for $SHORT. Files: ${DEST#"$ROOT"/}/"
+    case "$STATUS" in
+      succeeded) exit 0 ;;
+      failed) exit 1 ;;
+      *) exit 2 ;;
+    esac
+  fi
+
+  NOW=$(date +%s)
+  ELAPSED=$((NOW - START))
+  if [ "$ELAPSED" -ge "$TIMEOUT" ]; then
+    echo "mv-wait: no results for $SHORT after ${ELAPSED}s. Check that it is pushed and that the verify workflow ran for it." >&2
+    exit 3
+  fi
+  if [ $((NOW - LAST_NOTE)) -ge 60 ]; then
+    echo "mv-wait: still waiting for $SHORT (${ELAPSED}s)" >&2
+    LAST_NOTE=$NOW
+  fi
+  sleep "$INTERVAL"
+done

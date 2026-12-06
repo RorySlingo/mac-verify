@@ -1,0 +1,7 @@
+{
+  "project": "SampleApp.xcodeproj",
+  "scheme": "SampleApp",
+  "platform": "ios",
+  "xcodegen": true,
+  "run": { "bundleId": "dev.macverify.sample", "waitSeconds": 5, "screenshot": true }
+}

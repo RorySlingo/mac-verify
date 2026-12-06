@@ -1,0 +1,6 @@
+{
+  "workspace": "MyMacApp.xcworkspace",
+  "scheme": "MyMacApp",
+  "platform": "macos",
+  "run": { "waitSeconds": 5 }
+}
