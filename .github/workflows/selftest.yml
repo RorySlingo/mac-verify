@@ -94,10 +94,23 @@ jobs:
           jq -e '.tests.failed >= 1' "$OUT/failing/result.json"
           jq -e '[.tests.failures[] | select((.test | contains("testDeliberateFailure")) and .file == "Tests/FailingTests.swift" and .line == 8)] | length == 1' "$OUT/failing/result.json"
 
+      - name: A failing Swift Testing test is reported with file and line
+        working-directory: Fixtures/SampleApp
+        run: |
+          cp ../Broken/FailingSwiftTests.swift Tests/
+          set +e
+          "$MV" test --out "$OUT/failing-swift-testing"
+          code=$?
+          set -e
+          rm Tests/FailingSwiftTests.swift
+          cat "$OUT/failing-swift-testing/result.json"
+          test "$code" -eq 1
+          jq -e '[.tests.failures[] | select((.test | contains("tallyStartsAtOne")) and (.file // "" | endswith("FailingSwiftTests.swift")) and .line == 8)] | length == 1' "$OUT/failing-swift-testing/result.json"
+
       - name: Job summary
         if: always()
         run: |
-          for d in pass broken failing; do
+          for d in pass broken failing failing-swift-testing; do
             if [ -f "$OUT/$d/summary.md" ]; then
               echo "### Fixture: $d" >> "$GITHUB_STEP_SUMMARY"
               cat "$OUT/$d/summary.md" >> "$GITHUB_STEP_SUMMARY"
@@ -121,9 +134,9 @@ jobs:
           if [ "${{ job.status }}" = "success" ]; then echo succeeded > "$OUT/status"; else echo failed > "$OUT/status"; fi
           {
             echo "## selftest: $(cat "$OUT/status" | tr a-z A-Z)"
-            echo "Each fixture's result.json is in pass/, broken/ and failing/. A fixture can say \"failed\" on purpose; the selftest status is what counts."
+            echo "Each fixture's result.json is in pass/, broken/, failing/ and failing-swift-testing/. A fixture can say \"failed\" on purpose; the selftest status is what counts."
             echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-            for d in pass broken failing; do
+            for d in pass broken failing failing-swift-testing; do
               if [ -f "$OUT/$d/summary.md" ]; then echo; echo "### Fixture: $d"; cat "$OUT/$d/summary.md"; fi
             done
             if [ "$(cat "$OUT/status")" != succeeded ]; then
