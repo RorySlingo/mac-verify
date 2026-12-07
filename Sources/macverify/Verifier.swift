@@ -125,10 +125,9 @@ final class Verifier {
         }
         diagnostics += found
         if r.ok { return (.succeeded, testsUnavailable ? "Scheme has no test action; tests skipped." : nil) }
-        if !found.contains(where: { $0.severity == .error }) {
-            diagnostics.append(Diagnostic(severity: .error,
-                message: "xcodebuild exited with code \(r.status) without a parseable error. See logs/build.log."))
-        }
+        if found.contains(where: { $0.severity == .error }) { return (.failed, nil) }
+        diagnostics.append(Diagnostic(severity: .error,
+            message: "xcodebuild exited with code \(r.status) without a parseable error. See logs/build.log."))
         return (.failed, tailNote(r.output))
     }
 

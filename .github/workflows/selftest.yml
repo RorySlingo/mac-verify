@@ -77,6 +77,8 @@ jobs:
           jq -e '[.diagnostics[] | select(.severity == "error" and .file == "Sources/BrokenCode.swift" and .line == 4)] | length >= 1' "$OUT/broken/result.json"
           # Every error for that file must carry line 4, which checks the xcresult line offset too.
           jq -e '[.diagnostics[] | select(.severity == "error" and (.file // "" | endswith("BrokenCode.swift")) and .line != 4)] | length == 0' "$OUT/broken/result.json"
+          # The log and the result bundle report the same error; it must appear once.
+          jq -e '[.diagnostics[] | select(.severity == "error")] | length == 1' "$OUT/broken/result.json"
 
       - name: A failing test is reported with file and line
         working-directory: Fixtures/SampleApp

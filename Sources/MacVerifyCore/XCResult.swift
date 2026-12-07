@@ -115,7 +115,9 @@ public enum XCResult {
         var out = log
         for d in xcresult {
             let duplicate = out.contains {
-                $0.severity == d.severity && $0.message == d.message && fileName($0.file) == fileName(d.file)
+                // xcresult capitalises the first letter of compiler messages, so compare case-insensitively.
+                $0.severity == d.severity && $0.message.lowercased() == d.message.lowercased()
+                    && fileName($0.file) == fileName(d.file)
             }
             if !duplicate { out.append(d) }
         }

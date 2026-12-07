@@ -93,4 +93,13 @@ final class XCResultTests: XCTestCase {
         XCTAssertEqual(merged.map(\.message), ["boom", "other"])
         XCTAssertEqual(merged.first?.line, 4)
     }
+
+    /// Seen on a real runner: the log says "cannot convert…", the result bundle "Cannot convert…".
+    func testMergeDiagnosticsIgnoresCapitalisation() {
+        let log = [Diagnostic(severity: .error, file: "Sources/BrokenCode.swift", line: 4, column: 24,
+                              message: "cannot convert value of type 'String' to specified type 'Int'")]
+        let bundle = [Diagnostic(severity: .error, file: "Sources/BrokenCode.swift", line: 4, column: 24,
+                                 message: "Cannot convert value of type 'String' to specified type 'Int'", target: "SampleApp")]
+        XCTAssertEqual(XCResult.mergeDiagnostics(log: log, xcresult: bundle).count, 1)
+    }
 }
