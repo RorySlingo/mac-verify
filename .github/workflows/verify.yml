@@ -35,7 +35,7 @@ on:
         type: string
         default: macos-15
       xcode:
-        description: Xcode version to select, such as "16.4". Empty keeps the runner default.
+        description: Xcode to select, such as "26.2", or "latest" for the newest stable Xcode on the runner. Empty keeps the runner default.
         type: string
         default: ""
       tool-repository:
@@ -44,7 +44,7 @@ on:
       tool-ref:
         description: Ref of mac-verify to build macverify from. Each release sets this to its own tag.
         type: string
-        default: v0.1.0
+        default: v0.1.1
       publish-results:
         description: Push results to the macverify-results branch. Needs contents write permission.
         type: boolean
@@ -75,7 +75,21 @@ jobs:
 
       - name: Select Xcode
         if: inputs.xcode != ''
-        run: sudo xcode-select -s "/Applications/Xcode_${{ inputs.xcode }}.app"
+        env:
+          WANTED: ${{ inputs.xcode }}
+        run: |
+          if [ "$WANTED" = latest ]; then
+            # Stable releases only: names like Xcode_26.2.app, not betas or release candidates.
+            app=$(ls -d /Applications/Xcode_*.app | grep -E '/Xcode_[0-9]+(\.[0-9]+)*\.app$' | sort -V | tail -n 1)
+          else
+            app="/Applications/Xcode_$WANTED.app"
+          fi
+          if [ ! -d "$app" ]; then
+            echo "::error::Xcode '$WANTED' is not installed on this runner. Installed: $(ls -d /Applications/Xcode_*.app | xargs -n1 basename | tr '\n' ' ')"
+            exit 1
+          fi
+          sudo xcode-select -s "$app"
+          xcodebuild -version
 
       - name: Cache macverify build
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

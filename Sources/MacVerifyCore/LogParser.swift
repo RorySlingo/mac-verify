@@ -38,9 +38,26 @@ public enum LogParser {
             if seenFailures.insert(f).inserted { failures.append(f) }
         }
 
-        for raw in log.split(whereSeparator: { $0.isNewline }) {
-            let line = stripANSI(String(raw)).trimmingCharacters(in: .whitespaces)
-            if line.isEmpty { continue }
+        // An unlocated error ending in ":" (such as "Could not resolve package dependencies:")
+        // puts its detail on the indented lines that follow; those are appended to it.
+        var continuing: Int?
+        var continuationLines = 0
+
+        for raw in log.split(omittingEmptySubsequences: false, whereSeparator: { $0.isNewline }) {
+            let unstyled = stripANSI(String(raw))
+            let line = unstyled.trimmingCharacters(in: .whitespaces)
+            if line.isEmpty {
+                continuing = nil
+                continue
+            }
+            if let index = continuing {
+                if (unstyled.hasPrefix(" ") || unstyled.hasPrefix("\t")) && continuationLines < 5 {
+                    diagnostics[index].message += " " + line
+                    continuationLines += 1
+                    continue
+                }
+                continuing = nil
+            }
 
             if let g = match(swiftTesting, line) {
                 addFailure(TestFailure(test: g[1] ?? "unknown", file: relative(g[2] ?? "", root: root),
@@ -64,7 +81,13 @@ public enum LogParser {
                 continue
             }
             if let g = match(bare, line) {
-                addDiagnostic(Diagnostic(severity: g[1] == "warning" ? .warning : .error, message: g[2] ?? ""))
+                let message = g[2] ?? ""
+                let before = diagnostics.count
+                addDiagnostic(Diagnostic(severity: g[1] == "warning" ? .warning : .error, message: message))
+                if message.hasSuffix(":") && diagnostics.count > before {
+                    continuing = diagnostics.count - 1
+                    continuationLines = 0
+                }
                 continue
             }
             if line.hasPrefix("Undefined symbols for architecture") || (line.hasPrefix("ld: ") && !line.hasPrefix("ld: warning")) {

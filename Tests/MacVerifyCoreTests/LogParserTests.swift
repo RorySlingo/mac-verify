@@ -45,6 +45,22 @@ final class LogParserTests: XCTestCase {
         ])
     }
 
+    /// From a real run: the reason is on the indented line after the error.
+    func testErrorDetailOnFollowingIndentedLines() {
+        let log = """
+        Resolve Package Graph
+        package 'pixelkit' is using Swift tools version 6.2.0 but the installed version is 6.1.0
+
+        xcodebuild: error: Could not resolve package dependencies:
+          package 'pixelkit' is using Swift tools version 6.2.0 but the installed version is 6.1.0
+
+          unrelated indented line after a blank
+        """
+        XCTAssertEqual(LogParser.parse(log, root: root).diagnostics, [
+            Diagnostic(severity: .error, message: "Could not resolve package dependencies: package 'pixelkit' is using Swift tools version 6.2.0 but the installed version is 6.1.0"),
+        ])
+    }
+
     func testLinkerErrors() {
         let log = """
         Undefined symbols for architecture arm64:
