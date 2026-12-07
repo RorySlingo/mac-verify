@@ -1,0 +1,8 @@
+Building for production...
+[0/5] Write sources
+[2/5] Write swift-version--79AA4F9932D1E87A.txt
+[4/6] Compiling MacVerifyCore Config.swift
+[5/7] Compiling macverify Shell.swift
+[5/7] Write Objects.LinkFileList
+[6/7] Linking macverify
+Build complete! (9.11s)

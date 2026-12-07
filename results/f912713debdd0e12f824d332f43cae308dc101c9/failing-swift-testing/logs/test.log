@@ -1,0 +1,48 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project SampleApp.xcodeproj -scheme SampleApp -destination "platform=iOS Simulator,id=7A2652BF-7906-405B-8874-BDCBE0DAEEE8" -derivedDataPath /Users/runner/work/mac-verify/mac-verify/Fixtures/SampleApp/.macverify/DerivedData -resultBundlePath /Users/runner/work/mac-verify/mac-verify/out/failing-swift-testing/xcresult/test.xcresult test-without-building CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+Writing result bundle at path:
+	/Users/runner/work/mac-verify/mac-verify/out/failing-swift-testing/xcresult/test.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:7A2652BF-7906-405B-8874-BDCBE0DAEEE8, OS:26.2, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:7A2652BF-7906-405B-8874-BDCBE0DAEEE8, OS:26.2, name:iPhone 17 Pro }
+Test Suite 'All tests' started at 2026-12-07 19:29:53.002.
+Test Suite 'SampleAppTests.xctest' started at 2026-12-07 19:29:53.003.
+Test Suite 'TallyTests' started at 2026-12-07 19:29:53.003.
+Test Case '-[SampleAppTests.TallyTests testAddAccumulates]' started.
+Test Case '-[SampleAppTests.TallyTests testAddAccumulates]' passed (0.003 seconds).
+Test Case '-[SampleAppTests.TallyTests testStartsAtZero]' started.
+Test Case '-[SampleAppTests.TallyTests testStartsAtZero]' passed (0.000 seconds).
+Test Suite 'TallyTests' passed at 2026-12-07 19:29:53.007.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'SampleAppTests.xctest' passed at 2026-12-07 19:29:53.007.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'All tests' passed at 2026-12-07 19:29:53.007.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.003 (0.005) seconds
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: arm64-apple-ios13.0-simulator
+◇ Suite DeliberateSwiftTestingFailure started.
+◇ Test tallyStartsAtOne() started.
+✘ Test tallyStartsAtOne() recorded an issue at FailingSwiftTests.swift:8:9: Expectation failed: (tally.total → 0) == 1
+✘ Test tallyStartsAtOne() failed after 0.002 seconds with 1 issue.
+✘ Suite DeliberateSwiftTestingFailure failed after 0.002 seconds with 1 issue.
+✘ Test run with 1 test failed after 0.007 seconds with 1 issue.
+2026-12-07 19:30:47.357 xcodebuild[19094:60619] [MT] IDETestOperationsObserverDebug: 72.267 elapsed -- Testing started completed.
+2026-12-07 19:30:47.358 xcodebuild[19094:60619] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-07 19:30:47.358 xcodebuild[19094:60619] [MT] IDETestOperationsObserverDebug: 72.267 sec, +72.267 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/mac-verify/mac-verify/out/failing-swift-testing/xcresult/test.xcresult
+
+Failing tests:
+	DeliberateSwiftTestingFailure.tallyStartsAtOne()
+
+** TEST EXECUTE FAILED **
+
+Testing started

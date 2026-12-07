@@ -1,0 +1,58 @@
+{
+  "branch" : "main",
+  "commit" : "f912713debdd0e12f824d332f43cae308dc101c9",
+  "diagnostics" : [
+
+  ],
+  "durationSeconds" : 115.4,
+  "environment" : {
+    "macos" : "15.8.2",
+    "runner" : "GitHub Actions 1000000615",
+    "simulator" : "iPhone 17 Pro (iOS 26.2)",
+    "xcode" : "Xcode 16.4"
+  },
+  "schema" : 1,
+  "startedAt" : "2026-12-07T19:29:00Z",
+  "status" : "failed",
+  "steps" : [
+    {
+      "durationSeconds" : 0.3,
+      "log" : "logs/xcodegen.log",
+      "name" : "xcodegen",
+      "status" : "succeeded"
+    },
+    {
+      "durationSeconds" : 3.5,
+      "name" : "destination",
+      "note" : "iPhone 17 Pro, iOS 26.2",
+      "status" : "succeeded"
+    },
+    {
+      "durationSeconds" : 25.4,
+      "log" : "logs/build.log",
+      "name" : "build",
+      "status" : "succeeded"
+    },
+    {
+      "durationSeconds" : 85.1,
+      "log" : "logs/test.log",
+      "name" : "test",
+      "status" : "failed"
+    }
+  ],
+  "tests" : {
+    "failed" : 1,
+    "failures" : [
+      {
+        "file" : "FailingSwiftTests.swift",
+        "line" : 8,
+        "message" : "Expectation failed: (tally.total → 0) == 1",
+        "target" : "SampleAppTests",
+        "test" : "DeliberateSwiftTestingFailure/tallyStartsAtOne()"
+      }
+    ],
+    "passed" : 2,
+    "skipped" : 0,
+    "total" : 3
+  }
+}
