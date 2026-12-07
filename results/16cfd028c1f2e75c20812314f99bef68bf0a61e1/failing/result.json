@@ -1,0 +1,58 @@
+{
+  "branch" : "main",
+  "commit" : "16cfd028c1f2e75c20812314f99bef68bf0a61e1",
+  "diagnostics" : [
+
+  ],
+  "durationSeconds" : 91.5,
+  "environment" : {
+    "macos" : "15.8.2",
+    "runner" : "GitHub Actions 1000000574",
+    "simulator" : "iPhone 17 Pro (iOS 26.2)",
+    "xcode" : "Xcode 16.4"
+  },
+  "schema" : 1,
+  "startedAt" : "2026-12-07T07:45:26Z",
+  "status" : "failed",
+  "steps" : [
+    {
+      "durationSeconds" : 0.3,
+      "log" : "logs/xcodegen.log",
+      "name" : "xcodegen",
+      "status" : "succeeded"
+    },
+    {
+      "durationSeconds" : 3.4,
+      "name" : "destination",
+      "note" : "iPhone 17 Pro, iOS 26.2",
+      "status" : "succeeded"
+    },
+    {
+      "durationSeconds" : 18.4,
+      "log" : "logs/build.log",
+      "name" : "build",
+      "status" : "succeeded"
+    },
+    {
+      "durationSeconds" : 68.4,
+      "log" : "logs/test.log",
+      "name" : "test",
+      "status" : "failed"
+    }
+  ],
+  "tests" : {
+    "failed" : 1,
+    "failures" : [
+      {
+        "file" : "Tests/FailingTests.swift",
+        "line" : 8,
+        "message" : "XCTAssertEqual failed: (\"0\") is not equal to (\"1\")",
+        "target" : "SampleAppTests",
+        "test" : "DeliberateFailureTests/testDeliberateFailure()"
+      }
+    ],
+    "passed" : 2,
+    "skipped" : 0,
+    "total" : 3
+  }
+}

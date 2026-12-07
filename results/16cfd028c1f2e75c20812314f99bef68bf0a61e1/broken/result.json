@@ -1,0 +1,51 @@
+{
+  "branch" : "main",
+  "commit" : "16cfd028c1f2e75c20812314f99bef68bf0a61e1",
+  "diagnostics" : [
+    {
+      "column" : 24,
+      "file" : "Sources/BrokenCode.swift",
+      "line" : 4,
+      "message" : "cannot convert value of type 'String' to specified type 'Int'",
+      "severity" : "error"
+    },
+    {
+      "column" : 24,
+      "file" : "Sources/BrokenCode.swift",
+      "line" : 4,
+      "message" : "Cannot convert value of type 'String' to specified type 'Int'",
+      "severity" : "error"
+    }
+  ],
+  "durationSeconds" : 21.5,
+  "environment" : {
+    "macos" : "15.8.2",
+    "runner" : "GitHub Actions 1000000574",
+    "simulator" : "iPhone 17 Pro (iOS 26.2)",
+    "xcode" : "Xcode 16.4"
+  },
+  "schema" : 1,
+  "startedAt" : "2026-12-07T07:45:04Z",
+  "status" : "failed",
+  "steps" : [
+    {
+      "durationSeconds" : 0.4,
+      "log" : "logs/xcodegen.log",
+      "name" : "xcodegen",
+      "status" : "succeeded"
+    },
+    {
+      "durationSeconds" : 1.4,
+      "name" : "destination",
+      "note" : "iPhone 17 Pro, iOS 26.2",
+      "status" : "succeeded"
+    },
+    {
+      "durationSeconds" : 18.4,
+      "log" : "logs/build.log",
+      "name" : "build",
+      "note" : "Last lines of output:\n```\n    cd /Users/runner/work/mac-verify/mac-verify/Fixtures/SampleApp\n    \n/Users/runner/work/mac-verify/mac-verify/Fixtures/SampleApp/Sources/BrokenCode.swift:4:24: error: cannot convert value of type 'String' to specified type 'Int'\nlet brokenValue: Int = \"not a number\"\n                       ^~~~~~~~~~~~~~\nnote: Removed stale file '/Users/runner/work/mac-verify/mac-verify/Fixtures/SampleApp/.macverify/DerivedData/Build/Products/Debug-iphonesimulator/SampleApp.app/Frameworks'\nnote: Removed stale file '/Users/runner/work/mac-verify/mac-verify/Fixtures/SampleApp/.macverify/DerivedData/Build/Products/Debug-iphonesimulator/SampleApp.app/PlugIns'\nResult bundle written to path:\n\t/Users/runner/work/mac-verify/mac-verify/out/broken/xcresult/build.xcresult\n** BUILD FAILED **\nThe following build commands failed:\n\tSwiftCompile normal arm64 Compiling\\ BrokenCode.swift /Users/runner/work/mac-verify/mac-verify/Fixtures/SampleApp/Sources/BrokenCode.swift (in target 'SampleApp' from project 'SampleApp')\n\tSwiftCompile normal arm64 /Users/runner/work/mac-verify/mac-verify/Fixtures/SampleApp/Sources/BrokenCode.swift (in target 'SampleApp' from project 'SampleApp')\n\tBuilding project SampleApp with scheme SampleApp\n(3 failures)\n```",
+      "status" : "failed"
+    }
+  ]
+}

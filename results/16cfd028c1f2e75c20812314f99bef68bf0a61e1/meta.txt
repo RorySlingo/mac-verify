@@ -1,0 +1,4 @@
+commit=16cfd028c1f2e75c20812314f99bef68bf0a61e1
+ref=main
+run=https://github.com/RorySlingo/mac-verify/actions/runs/47773055233
+published=2026-12-07T07:47:01Z

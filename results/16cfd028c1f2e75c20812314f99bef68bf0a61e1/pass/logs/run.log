@@ -1,0 +1,18 @@
+$ xcrun simctl boot 7A2652BF-7906-405B-8874-BDCBE0DAEEE8
+
+$ xcrun simctl bootstatus 7A2652BF-7906-405B-8874-BDCBE0DAEEE8 -b
+Monitoring boot status for iPhone 17 Pro (7A2652BF-7906-405B-8874-BDCBE0DAEEE8).
+Device already booted, nothing to do.
+
+
+$ xcrun simctl install 7A2652BF-7906-405B-8874-BDCBE0DAEEE8 /Users/runner/work/mac-verify/mac-verify/Fixtures/SampleApp/.macverify/DerivedData/Build/Products/Debug-iphonesimulator/SampleApp.app
+
+$ xcrun simctl launch --terminate-running-process 7A2652BF-7906-405B-8874-BDCBE0DAEEE8 dev.macverify.sample
+dev.macverify.sample: 11391
+
+$ xcrun simctl io 7A2652BF-7906-405B-8874-BDCBE0DAEEE8 screenshot /Users/runner/work/mac-verify/mac-verify/out/pass/screenshots/launch.png
+Detected file type 'PNG' from extension
+Wrote screenshot to: /Users/runner/work/mac-verify/mac-verify/out/pass/screenshots/launch.png
+
+$ xcrun simctl terminate 7A2652BF-7906-405B-8874-BDCBE0DAEEE8 dev.macverify.sample
+
