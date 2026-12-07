@@ -77,7 +77,7 @@ If this repository is private, calling its workflow from another repository need
 ## Releases and supply chain
 
 - Every third-party action is pinned to a full commit hash, with its version in a comment. Dependabot (`.github/dependabot.yml`) opens a pull request when one has a new release.
-- To release: make sure `selftest` passes on `main`, set the `tool-ref` default in `.github/workflows/verify.yml` to the new tag, commit, then tag that commit (`git tag v0.2.0 && git push origin v0.2.0`). App repositories move to it by changing their pinned hash.
+- Releases are made by CI, not by hand. To release, bump `VERSION` (such as `0.2.0`) and set the `tool-ref` default in `.github/workflows/verify.yml` to the matching tag (`v0.2.0`) in the same commit, and push it to `main`. When both self-test jobs pass, the `release` job tags that commit and publishes a GitHub release. If `VERSION` already has a tag, it does nothing. App repositories move to a release by changing their pinned hash.
 - Protect the repository under Settings → Rules → Rulesets: on `main`, block force pushes and deletion; on tags `v*`, block updates and deletion, so a released tag can never be moved.
 
 ## The agent loop

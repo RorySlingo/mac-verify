@@ -137,3 +137,39 @@ jobs:
             fi
           } > "$OUT/summary.md"
           scripts/publish-results "$OUT"
+
+  # Releases without a person: when VERSION names a version that has no tag yet and
+  # both self-test jobs passed on main, tag this commit v<VERSION> and publish a
+  # GitHub release. The tag ruleset then stops the tag from ever being moved.
+  release:
+    needs: [linux, macos]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Tag and publish the release if VERSION is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(tr -d '[:space:]' < VERSION)
+          tag="v$version"
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::VERSION must look like 1.2.3, found '$version'"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "$tag already exists at $(git rev-parse "$tag^{commit}"); nothing to release."
+            exit 0
+          fi
+          tool_ref=$(awk '/tool-ref:/{f=1} f&&/default:/{print $2; exit}' .github/workflows/verify.yml)
+          if [ "$tool_ref" != "$tag" ]; then
+            echo "::error::verify.yml builds macverify from '$tool_ref' but VERSION says $tag. Set the tool-ref default to $tag."
+            exit 1
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes
+          echo "Released $tag at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
