@@ -1,0 +1,47 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project SampleApp.xcodeproj -scheme SampleApp -destination "platform=iOS Simulator,id=7A2652BF-7906-405B-8874-BDCBE0DAEEE8" -derivedDataPath /Users/runner/work/mac-verify/mac-verify/Fixtures/SampleApp/.macverify/DerivedData -resultBundlePath /Users/runner/work/mac-verify/mac-verify/out/failing/xcresult/test.xcresult test-without-building CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+Writing result bundle at path:
+	/Users/runner/work/mac-verify/mac-verify/out/failing/xcresult/test.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:7A2652BF-7906-405B-8874-BDCBE0DAEEE8, OS:26.2, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:7A2652BF-7906-405B-8874-BDCBE0DAEEE8, OS:26.2, name:iPhone 17 Pro }
+2026-12-07 11:32:48.404989+0000 SampleApp[19525:60744] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-07 11:32:48.533620+0000 SampleApp[19525:60744] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'All tests' started at 2026-12-07 11:32:50.425.
+Test Suite 'SampleAppTests.xctest' started at 2026-12-07 11:32:50.426.
+Test Suite 'DeliberateFailureTests' started at 2026-12-07 11:32:50.426.
+Test Case '-[SampleAppTests.DeliberateFailureTests testDeliberateFailure]' started.
+/Users/runner/work/mac-verify/mac-verify/Fixtures/SampleApp/Tests/FailingTests.swift:8: error: -[SampleAppTests.DeliberateFailureTests testDeliberateFailure] : XCTAssertEqual failed: ("0") is not equal to ("1")
+Test Case '-[SampleAppTests.DeliberateFailureTests testDeliberateFailure]' failed (2.227 seconds).
+Test Suite 'DeliberateFailureTests' failed at 2026-12-07 11:32:52.653.
+	 Executed 1 test, with 1 failure (0 unexpected) in 2.227 (2.227) seconds
+Test Suite 'TallyTests' started at 2026-12-07 11:32:52.654.
+Test Case '-[SampleAppTests.TallyTests testAddAccumulates]' started.
+Test Case '-[SampleAppTests.TallyTests testAddAccumulates]' passed (0.002 seconds).
+Test Case '-[SampleAppTests.TallyTests testStartsAtZero]' started.
+Test Case '-[SampleAppTests.TallyTests testStartsAtZero]' passed (0.002 seconds).
+Test Suite 'TallyTests' passed at 2026-12-07 11:32:52.659.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'SampleAppTests.xctest' failed at 2026-12-07 11:32:52.660.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 2.231 (2.235) seconds
+Test Suite 'All tests' failed at 2026-12-07 11:32:52.660.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 2.231 (2.236) seconds
+2026-12-07 11:33:42.436 xcodebuild[18634:57884] [MT] IDETestOperationsObserverDebug: 78.546 elapsed -- Testing started completed.
+2026-12-07 11:33:42.437 xcodebuild[18634:57884] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-07 11:33:42.438 xcodebuild[18634:57884] [MT] IDETestOperationsObserverDebug: 78.547 sec, +78.547 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/mac-verify/mac-verify/out/failing/xcresult/test.xcresult
+
+Failing tests:
+	DeliberateFailureTests.testDeliberateFailure()
+
+** TEST EXECUTE FAILED **
+
+Testing started
