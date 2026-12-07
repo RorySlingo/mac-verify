@@ -1,0 +1,135 @@
+{
+  "branch" : "main",
+  "commit" : "fdf128fc7344e524a1edf86d3f21c7f1782a3a00",
+  "diagnostics" : [
+
+  ],
+  "durationSeconds" : 574.8,
+  "environment" : {
+    "macos" : "15.8.2",
+    "runner" : "GitHub Actions 1000000585",
+    "simulator" : "iPhone 17 Pro (iOS 26.2)",
+    "xcode" : "Xcode 16.4"
+  },
+  "run" : {
+    "aliveAfterWait" : true,
+    "bundleId" : "dev.macverify.sample",
+    "crashReports" : [
+
+    ],
+    "crashed" : false,
+    "device" : "iPhone 17 Pro (iOS 26.2)",
+    "launched" : true,
+    "logTail" : [
+      "2026-12-07 11:46:44.793 Df SampleApp[11877:a463] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x60000260cba0; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Adev.macverify.sample-39C2F1FF-AF91-4B87-A887-84F1E185AF10; status: target> was:none",
+      "2026-12-07 11:46:44.836 Df SampleApp[11877:a458] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIApplicationSceneDisplaySettings> on FBSSceneSettings",
+      "2026-12-07 11:46:44.860 Df SampleApp[11877:a458] [com.apple.UIKit:Orientation] <UIWindowScene: 0x104f09a30> (39C2F1FF-AF91-4B87-A887-84F1E185AF10) Scene updated orientation preferences: none -> ( Pu Ll Lr )",
+      "2026-12-07 11:46:44.861 Df SampleApp[11877:a458] [com.apple.UIKit:KeyWindow] Key window API is scene-level: YES",
+      "2026-12-07 11:46:44.861 Df SampleApp[11877:a458] [com.apple.UIKit:KeyWindow] UIWindowScene: 0x104f09a30: Window became key in scene: UIWindow: 0x104f0c5f0; contextId: 0xA975F60C: reason: UIWindowScene: 0x104f09a30: Window requested to become key in scene: 0x104f0c5f0",
+      "2026-12-07 11:46:44.861 Df SampleApp[11877:a458] [com.apple.UIKit:KeyWindow] Key window needs update: 1; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x104f09a30; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x104f0c5f0; reason: UIWindowScene: 0x104f09a30: Window requested to become key in scene: 0x104f0c5f0",
+      "2026-12-07 11:46:44.861 Df SampleApp[11877:a458] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x104f0c5f0; contextId: 0xA975F60C; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Adev.macverify.sample-39C2F1FF-AF91-4B87-A887-84F1E185AF10",
+      "2026-12-07 11:46:44.861 Df SampleApp[11877:a458] [com.apple.UIKit:EventDeferring] [0x6000029115e0] Begin local event deferring requested for token: 0x60000260de60; environments: 1; reason: UIWindowScene: 0x104f09a30: Begin event deferring in keyboardFocus for window: 0x104f0c5f0",
+      "2026-12-07 11:46:44.865 Df SampleApp[11877:a463] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x60000260cba0; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Adev.macverify.sample-39C2F1FF-AF91-4B87-A887-84F1E185AF10; status: ancestor> was:target",
+      "2026-12-07 11:46:44.865 Df SampleApp[11877:a458] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104f09a30> (39C2F1FF-AF91-4B87-A887-84F1E185AF10)",
+      "2026-12-07 11:46:44.869 Df SampleApp[11877:a458] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:dev.macverify.sample-39C2F1FF-AF91-4B87-A887-84F1E185AF10  persistentID: 39C2F1FF-AF91-4B87-A887-84F1E185AF10",
+      "2026-12-07 11:46:44.870 Df SampleApp[11877:a458] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 5; deactivation reasons: 2080",
+      "2026-12-07 11:46:44.870 Df SampleApp[11877:a458] [com.apple.UIKit:Application] Deactivation reason added: 12; deactivation reasons: 2080 -> 6176; animating application lifecycle event: 1",
+      "2026-12-07 11:46:44.870 Df SampleApp[11877:a458] [com.apple.UIKit:Application] Deactivation reason removed: 11; deactivation reasons: 6176 -> 4128; animating application lifecycle event: 1",
+      "2026-12-07 11:46:44.870 Df SampleApp[11877:a458] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneIntelligenceSupportSettings> on FBSSceneSettings",
+      "2026-12-07 11:46:44.872 Df SampleApp[11877:a458] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104f09a30> (39C2F1FF-AF91-4B87-A887-84F1E185AF10)",
+      "2026-12-07 11:46:44.873 Df SampleApp[11877:a462] [com.apple.UIIntelligenceSupport:xpc] establishing connection to agent",
+      "2026-12-07 11:46:44.876 Df SampleApp[11877:a462] [com.apple.xpc:session] [0x60000210c820] Session created.",
+      "2026-12-07 11:46:44.876 Df SampleApp[11877:a462] [com.apple.xpc:session] [0x60000210c820] Session created from connection [0x10600e320]",
+      "2026-12-07 11:46:44.876 Df SampleApp[11877:a462] [com.apple.xpc:connection] [0x10600e320] activating connection: mach=true listener=false peer=false name=com.apple.uiintelligencesupport.agent",
+      "2026-12-07 11:46:44.877 Df SampleApp[11877:a462] [com.apple.xpc:session] [0x60000210c820] Session activated",
+      "2026-12-07 11:46:44.891 A  SampleApp[11877:a458] (CoreFoundation) Updating Key-Value Observers Of Preferences",
+      "2026-12-07 11:46:45.020 Df SampleApp[11877:a463] [com.apple.xpc:connection] [0x104f0f600] activating connection: mach=true listener=false peer=false name=com.apple.fontservicesd",
+      "2026-12-07 11:46:45.544 Df SampleApp[11877:a458] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [0E652D84-97A7-4F4C-9786-0F2911E96799] (reporting strategy default)>",
+      "2026-12-07 11:46:45.544 Df SampleApp[11877:a458] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [690F7FAA-EA75-4966-BDC8-937A6D2F472D] (reporting strategy default)>",
+      "2026-12-07 11:46:45.544 Df SampleApp[11877:a458] [com.apple.network:activity] Set activity <nw_activity 50:1 [0E652D84-97A7-4F4C-9786-0F2911E96799] (reporting strategy default)> as the global parent",
+      "2026-12-07 11:46:45.545 Df SampleApp[11877:a458] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1",
+      "2026-12-07 11:46:45.545 Df SampleApp[11877:a458] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x600001708a40>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 683 (elapsed = 0), _expireHandler: (null)",
+      "2026-12-07 11:46:45.545 Df SampleApp[11877:a458] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x60000210ada0> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x600001708a40>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 683 (elapsed = 0))",
+      "2026-12-07 11:46:45.545 Df SampleApp[11877:a458] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x60000210ada0> for task identifier: 1",
+      "2026-12-07 11:46:45.546 Df SampleApp[11877:a458] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x104f09a30; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Adev.macverify.sample-39C2F1FF-AF91-4B87-A887-84F1E185AF10",
+      "2026-12-07 11:46:45.547 Df SampleApp[11877:a458] [com.apple.UIKit:EventDeferring] [0x6000029115e0] Scene target of event deferring environments did update: scene: 0x104f09a30; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;",
+      "2026-12-07 11:46:45.548 Df SampleApp[11877:a458] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x104f09a30; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Adev.macverify.sample-39C2F1FF-AF91-4B87-A887-84F1E185AF10",
+      "2026-12-07 11:46:45.548 Df SampleApp[11877:a458] [com.apple.UIKit:KeyWindow] Stack[KeyWindow] 0x600000c1ca20: Migrate scenes from LastOneWins -> SystemShellManaged",
+      "2026-12-07 11:46:45.548 Df SampleApp[11877:a458] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged",
+      "2026-12-07 11:46:45.555 Df SampleApp[11877:a458] [com.apple.UIKit:EventDeferring] [0x6000029115e0] Scene target of event deferring environments did update: scene: 0x104f09a30; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;",
+      "2026-12-07 11:46:45.555 Df SampleApp[11877:a458] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x104f09a30; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Adev.macverify.sample-39C2F1FF-AF91-4B87-A887-84F1E185AF10",
+      "2026-12-07 11:46:45.556 Df SampleApp[11877:a458] [com.apple.Accessibility:AXCommon] Read Per-App on Init: Smart invert = (null)",
+      "2026-12-07 11:46:45.556 Df SampleApp[11877:a458] [com.apple.UIKit:UpdateScheduler] Target list changed: <CADisplay:LCD PurpleMain>",
+      "2026-12-07 11:46:45.557 Df SampleApp[11877:a458] [com.apple.KeyboardArbiter:Client] startConnection",
+      "2026-12-07 11:46:45.563 Df SampleApp[11877:a458] [com.apple.xpc:connection] [0x104e0e0c0] activating connection: mach=true listener=false peer=false name=com.apple.UIKit.KeyboardManagement.hosted",
+      "2026-12-07 11:46:45.565 Df SampleApp[11877:a458] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:dev.macverify.sample-39C2F1FF-AF91-4B87-A887-84F1E185AF10  persistentID: 39C2F1FF-AF91-4B87-A887-84F1E185AF10",
+      "2026-12-07 11:46:45.565 Df SampleApp[11877:a458] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104f09a30> (39C2F1FF-AF91-4B87-A887-84F1E185AF10)",
+      "2026-12-07 11:46:45.566 Df SampleApp[11877:a458] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x104f09a30> (39C2F1FF-AF91-4B87-A887-84F1E185AF10)",
+      "2026-12-07 11:46:45.567 Df SampleApp[11877:a458] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:dev.macverify.sample-39C2F1FF-AF91-4B87-A887-84F1E185AF10  persistentID: 39C2F1FF-AF91-4B87-A887-84F1E185AF10",
+      "2026-12-07 11:46:45.567 Df SampleApp[11877:a458] [com.apple.UIKit:Application] Deactivation reason removed: 12; deactivation reasons: 4128 -> 32; animating application lifecycle event: 1",
+      "2026-12-07 11:46:45.568 Df SampleApp[11877:a458] [com.apple.KeyboardArbiter:Client] Send setDeactivating: N (-DeactivationReason:SuspendedEventsOnly)",
+      "2026-12-07 11:46:45.568 Df SampleApp[11877:a458] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 32 -> 0; animating application lifecycle event: 0",
+      "2026-12-07 11:46:45.575 Df SampleApp[11877:a458] [com.apple.KeyboardArbiter:Client] handleKeyboardChange: set currentKeyboard:N (wasKeyboard:N)",
+      "2026-12-07 11:46:45.580 Df SampleApp[11877:a458] [com.apple.UIKit:KeyboardArbiterClientLog] isWritingToolsHandlingKeyboardTracking:Y (WT ready:Y, Arbiter ready:Y)",
+      "2026-12-07 11:46:45.681 Df SampleApp[11877:a458] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:dev.macverify.sample-39C2F1FF-AF91-4B87-A887-84F1E185AF10  persistentID: 39C2F1FF-AF91-4B87-A887-84F1E185AF10",
+      "2026-12-07 11:46:45.685 Df SampleApp[11877:a458] [com.apple.network:activity] <nw_activity 50:1 [0E652D84-97A7-4F4C-9786-0F2911E96799] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 2991ms",
+      "2026-12-07 11:46:45.686 Df SampleApp[11877:a458] [com.apple.network:activity] <nw_activity 50:2 [690F7FAA-EA75-4966-BDC8-937A6D2F472D] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 2991ms",
+      "2026-12-07 11:46:45.686 Df SampleApp[11877:a458] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [0E652D84-97A7-4F4C-9786-0F2911E96799] (global parent) (reporting strategy default) complete (reason success)>",
+      "2026-12-07 11:46:45.686 Df SampleApp[11877:a458] [com.apple.network:activity] Unset the global parent activity",
+      "2026-12-07 11:46:45.691 Df SampleApp[11877:a458] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:dev.macverify.sample-39C2F1FF-AF91-4B87-A887-84F1E185AF10  persistentID: 39C2F1FF-AF91-4B87-A887-84F1E185AF10",
+      "2026-12-07 11:46:45.692 A  SampleApp[11877:a464] (RunningBoardServices) didChangeInheritances",
+      "2026-12-07 11:46:45.715 A  SampleApp[11877:a467] (RunningBoardServices) didChangeInheritances",
+      "2026-12-07 11:46:45.737 A  SampleApp[11877:a464] (RunningBoardServices) didChangeInheritances",
+      "2026-12-07 11:46:46.475 A  SampleApp[11877:a467] (RunningBoardServices) didChangeInheritances"
+    ],
+    "platform" : "ios",
+    "screenshots" : [
+      "screenshots/launch.png"
+    ],
+    "waitedSeconds" : 5
+  },
+  "schema" : 1,
+  "startedAt" : "2026-12-07T11:37:40Z",
+  "status" : "succeeded",
+  "steps" : [
+    {
+      "durationSeconds" : 0.2,
+      "log" : "logs/xcodegen.log",
+      "name" : "xcodegen",
+      "status" : "succeeded"
+    },
+    {
+      "durationSeconds" : 35.5,
+      "name" : "destination",
+      "note" : "iPhone 17 Pro, iOS 26.2",
+      "status" : "succeeded"
+    },
+    {
+      "durationSeconds" : 25.2,
+      "log" : "logs/build.log",
+      "name" : "build",
+      "status" : "succeeded"
+    },
+    {
+      "durationSeconds" : 256.4,
+      "log" : "logs/test.log",
+      "name" : "test",
+      "status" : "succeeded"
+    },
+    {
+      "durationSeconds" : 257.1,
+      "log" : "logs/run.log",
+      "name" : "run",
+      "status" : "succeeded"
+    }
+  ],
+  "tests" : {
+    "failed" : 0,
+    "failures" : [
+
+    ],
+    "passed" : 2,
+    "skipped" : 0,
+    "total" : 2
+  }
+}

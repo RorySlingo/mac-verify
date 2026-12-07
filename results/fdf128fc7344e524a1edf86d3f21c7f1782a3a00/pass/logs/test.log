@@ -1,0 +1,36 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project SampleApp.xcodeproj -scheme SampleApp -destination "platform=iOS Simulator,id=7A2652BF-7906-405B-8874-BDCBE0DAEEE8" -derivedDataPath /Users/runner/work/mac-verify/mac-verify/Fixtures/SampleApp/.macverify/DerivedData -resultBundlePath /Users/runner/work/mac-verify/mac-verify/out/pass/xcresult/test.xcresult test-without-building CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+Writing result bundle at path:
+	/Users/runner/work/mac-verify/mac-verify/out/pass/xcresult/test.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:7A2652BF-7906-405B-8874-BDCBE0DAEEE8, OS:26.2, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:7A2652BF-7906-405B-8874-BDCBE0DAEEE8, OS:26.2, name:iPhone 17 Pro }
+Test Suite 'All tests' started at 2026-12-07 11:42:50.255.
+Test Suite 'SampleAppTests.xctest' started at 2026-12-07 11:42:50.256.
+Test Suite 'TallyTests' started at 2026-12-07 11:42:50.256.
+Test Case '-[SampleAppTests.TallyTests testAddAccumulates]' started.
+Test Case '-[SampleAppTests.TallyTests testAddAccumulates]' passed (0.005 seconds).
+Test Case '-[SampleAppTests.TallyTests testStartsAtZero]' started.
+Test Case '-[SampleAppTests.TallyTests testStartsAtZero]' passed (0.001 seconds).
+Test Suite 'TallyTests' passed at 2026-12-07 11:42:50.263.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+Test Suite 'SampleAppTests.xctest' passed at 2026-12-07 11:42:50.263.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+Test Suite 'All tests' passed at 2026-12-07 11:42:50.263.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.008) seconds
+2026-12-07 11:42:53.212 xcodebuild[3290:14039] [MT] IDETestOperationsObserverDebug: 249.885 elapsed -- Testing started completed.
+2026-12-07 11:42:53.213 xcodebuild[3290:14039] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-07 11:42:53.213 xcodebuild[3290:14039] [MT] IDETestOperationsObserverDebug: 249.886 sec, +249.886 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/mac-verify/mac-verify/out/pass/xcresult/test.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

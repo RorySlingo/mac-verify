@@ -1,0 +1,43 @@
+{
+  "branch" : "main",
+  "commit" : "fdf128fc7344e524a1edf86d3f21c7f1782a3a00",
+  "diagnostics" : [
+    {
+      "column" : 24,
+      "file" : "Sources/BrokenCode.swift",
+      "line" : 4,
+      "message" : "cannot convert value of type 'String' to specified type 'Int'",
+      "severity" : "error"
+    }
+  ],
+  "durationSeconds" : 25.8,
+  "environment" : {
+    "macos" : "15.8.2",
+    "runner" : "GitHub Actions 1000000585",
+    "simulator" : "iPhone 17 Pro (iOS 26.2)",
+    "xcode" : "Xcode 16.4"
+  },
+  "schema" : 1,
+  "startedAt" : "2026-12-07T11:47:19Z",
+  "status" : "failed",
+  "steps" : [
+    {
+      "durationSeconds" : 0.7,
+      "log" : "logs/xcodegen.log",
+      "name" : "xcodegen",
+      "status" : "succeeded"
+    },
+    {
+      "durationSeconds" : 2.6,
+      "name" : "destination",
+      "note" : "iPhone 17 Pro, iOS 26.2",
+      "status" : "succeeded"
+    },
+    {
+      "durationSeconds" : 21.5,
+      "log" : "logs/build.log",
+      "name" : "build",
+      "status" : "failed"
+    }
+  ]
+}
