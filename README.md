@@ -61,10 +61,10 @@ git push ───────────────────▶ macverify 
      contents: write
    jobs:
      verify:
-       uses: RorySlingo/mac-verify/.github/workflows/verify.yml@<commit> # v0.1.0
+       uses: RorySlingo/mac-verify/.github/workflows/verify.yml@ddfd6976e5e2d86dadc9aa7e4ec2309033ca4ab7 # v0.1.0
    ```
 
-   Replace `<commit>` with the full commit hash of the release tag (`git ls-remote https://github.com/RorySlingo/mac-verify refs/tags/v0.1.0`). Never point it at `main`: whoever can push to `main` could then run code in every app repository's CI. Each release's workflow builds `macverify` from its own tag, so the two always match.
+   That hash is release v0.1.0. For a later release, use its tag's commit (`git ls-remote https://github.com/RorySlingo/mac-verify refs/tags/vX.Y.Z`). Never point it at `main`: whoever can push to `main` could then run code in every app repository's CI. Each release's workflow builds `macverify` from its own tag, so the two always match.
 
    Inputs: `config`, `command` (`all`, `build`, `test`, `run`), `runner`, `xcode`, `tool-ref`, `publish-results`.
 
