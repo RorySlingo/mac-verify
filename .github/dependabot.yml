@@ -1,0 +1,7 @@
+# Opens pull requests when pinned actions have new releases, keeping the hashes current.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

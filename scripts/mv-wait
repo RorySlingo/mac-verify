@@ -2,24 +2,34 @@
 # Waits for macverify results for a pushed commit, then prints them. Needs only git:
 # CI publishes each commit's results to the macverify-results branch.
 #
-# usage: mv-wait [commit] [--timeout SECONDS] [--interval SECONDS] [--json]
+# usage: mv-wait [commit] [--timeout SECONDS] [--interval SECONDS] [--json] [--no-api]
 #   commit      default HEAD; it must already be pushed
 #   --timeout   give up after this many seconds (default 1800)
 #   --interval  seconds between checks (default 20)
 #   --json      also print result.json
+#   --no-api    never ask the GitHub API whether CI already finished
 #
 # Results are extracted to .macverify/results/<commit>/ (result.json, summary.md,
 # logs/, screenshots/, crashes/). Add .macverify/ to .gitignore.
 #
-# exit status: 0 succeeded, 1 failed, 2 verifier error, 3 timed out, 64 usage error
+# If CI fails before it can publish (say, at checkout), nothing reaches the results
+# branch. For GitHub repositories mv-wait therefore also asks the Actions API, every
+# two minutes, whether every run for the commit has finished; if so it reports the
+# failed jobs and steps and exits 2. Public repositories need no token; private ones
+# use GH_TOKEN or GITHUB_TOKEN if set. Set MACVERIFY_GITHUB_REPO=owner/name if the
+# remote URL does not name the repository.
+#
+# exit status: 0 succeeded, 1 failed, 2 verifier or CI error, 3 timed out, 64 usage error
 #
 # Agents: run this in the background and keep working; it exits when results arrive.
 set -uo pipefail
 
 TIMEOUT=1800
 INTERVAL=20
+API_INTERVAL=120
 REV=HEAD
 SHOW_JSON=0
+USE_API=1
 REMOTE=${MACVERIFY_REMOTE:-origin}
 BRANCH=${MACVERIFY_RESULTS_BRANCH:-macverify-results}
 
@@ -28,7 +38,8 @@ while [ $# -gt 0 ]; do
     --timeout) TIMEOUT=${2:?}; shift 2 ;;
     --interval) INTERVAL=${2:?}; shift 2 ;;
     --json) SHOW_JSON=1; shift ;;
-    -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --no-api) USE_API=0; shift ;;
+    -h|--help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "mv-wait: unknown option $1" >&2; exit 64 ;;
     *) REV=$1; shift ;;
   esac
@@ -46,28 +57,106 @@ fi
 
 ROOT=$(git rev-parse --show-toplevel)
 DEST="$ROOT/.macverify/results/$SHA"
+
+# Prints the results and exits when they are on the results branch; returns otherwise.
+show_results_if_published() {
+  git fetch --quiet --depth 1 "$REMOTE" "+refs/heads/$BRANCH:refs/remotes/$REMOTE/$BRANCH" 2>/dev/null || return 1
+  git cat-file -e "$REMOTE/$BRANCH:results/$SHA/status" 2>/dev/null || return 1
+  rm -rf "$DEST"
+  mkdir -p "$DEST"
+  git archive "$REMOTE/$BRANCH" "results/$SHA" | tar -x -C "$DEST" --strip-components=2
+  local status
+  status=$(tr -d '[:space:]' < "$DEST/status")
+  if [ -f "$DEST/summary.md" ]; then cat "$DEST/summary.md"; fi
+  if [ "$SHOW_JSON" = 1 ] && [ -f "$DEST/result.json" ]; then cat "$DEST/result.json"; fi
+  echo
+  echo "mv-wait: $status for $SHORT. Files: ${DEST#"$ROOT"/}/"
+  case "$status" in
+    succeeded) exit 0 ;;
+    failed) exit 1 ;;
+    *) exit 2 ;;
+  esac
+}
+
+github_repo() {
+  if [ -n "${MACVERIFY_GITHUB_REPO:-}" ]; then
+    echo "$MACVERIFY_GITHUB_REPO"
+    return
+  fi
+  git remote get-url "$REMOTE" 2>/dev/null \
+    | sed -nE 's#^.*github\.com[:/]([^/]+/[^/]+)/?$#\1#p; s#^https?://[^/]*/git/([^/]+/[^/]+)/?$#\1#p' \
+    | sed 's#\.git$##' | head -n 1
+}
+
+# GET from the GitHub API, with a token when one works, else anonymously.
+gh_api() {
+  local token=${GH_TOKEN:-${GITHUB_TOKEN:-}} out
+  if [ -n "$token" ] && out=$(curl -fsS -H "Authorization: Bearer $token" "https://api.github.com/$1" 2>/dev/null); then
+    printf '%s' "$out"
+    return 0
+  fi
+  curl -fsS "https://api.github.com/$1" 2>/dev/null
+}
+
+# Succeeds, after printing a report, when GitHub has runs for the commit and all have finished.
+ci_finished() {
+  [ "$USE_API" = 1 ] || return 1
+  command -v python3 >/dev/null 2>&1 && command -v curl >/dev/null 2>&1 || return 1
+  local repo runs ids
+  repo=$(github_repo)
+  [ -n "$repo" ] || return 1
+  runs=$(gh_api "repos/$repo/actions/runs?head_sha=$SHA&per_page=20") || return 1
+  ids=$(printf '%s' "$runs" | python3 -c '
+import json, sys
+runs = json.load(sys.stdin).get("workflow_runs", [])
+if not runs or any(r.get("status") != "completed" for r in runs):
+    sys.exit(1)
+for r in runs:
+    print(r["id"])
+') || return 1
+  echo "## CI finished without publishing macverify results"
+  echo
+  local id
+  for id in $ids; do
+    gh_api "repos/$repo/actions/runs/$id" | python3 -c '
+import json, sys
+r = json.load(sys.stdin)
+print("Run \"%s\": %s, %s" % (r.get("name"), r.get("conclusion"), r.get("html_url")))
+print("Logs (zip): %s/logs" % r.get("url"))'
+    gh_api "repos/$repo/actions/runs/$id/jobs?per_page=50" | python3 -c '
+import json, sys
+for j in json.load(sys.stdin).get("jobs", []):
+    if j.get("conclusion") in ("success", "skipped"):
+        continue
+    print("- job %s: %s" % (j.get("name"), j.get("conclusion")))
+    for s in j.get("steps", []):
+        if s.get("conclusion") not in ("success", "skipped", None):
+            print("  - step %s: %s" % (s.get("name"), s.get("conclusion")))'
+  done
+  echo
+  echo "Read the logs zip for the error text (it may need GH_TOKEN), or ask the user to open the run."
+  return 0
+}
+
 START=$(date +%s)
 LAST_NOTE=$START
+LAST_API=0
 
 while :; do
-  if git fetch --quiet --depth 1 "$REMOTE" "+refs/heads/$BRANCH:refs/remotes/$REMOTE/$BRANCH" 2>/dev/null \
-     && git cat-file -e "$REMOTE/$BRANCH:results/$SHA/status" 2>/dev/null; then
-    rm -rf "$DEST"
-    mkdir -p "$DEST"
-    git archive "$REMOTE/$BRANCH" "results/$SHA" | tar -x -C "$DEST" --strip-components=2
-    STATUS=$(tr -d '[:space:]' < "$DEST/status")
-    if [ -f "$DEST/summary.md" ]; then cat "$DEST/summary.md"; fi
-    if [ "$SHOW_JSON" = 1 ] && [ -f "$DEST/result.json" ]; then cat "$DEST/result.json"; fi
-    echo
-    echo "mv-wait: $STATUS for $SHORT. Files: ${DEST#"$ROOT"/}/"
-    case "$STATUS" in
-      succeeded) exit 0 ;;
-      failed) exit 1 ;;
-      *) exit 2 ;;
-    esac
-  fi
+  show_results_if_published
 
   NOW=$(date +%s)
+  if [ $((NOW - LAST_API)) -ge "$API_INTERVAL" ]; then
+    LAST_API=$NOW
+    if REPORT=$(ci_finished); then
+      # A run that publishes finishes only after publishing, so look once more before reporting.
+      show_results_if_published
+      printf '%s\n' "$REPORT"
+      echo "mv-wait: CI error for $SHORT (no results published)."
+      exit 2
+    fi
+  fi
+
   ELAPSED=$((NOW - START))
   if [ "$ELAPSED" -ge "$TIMEOUT" ]; then
     echo "mv-wait: no results for $SHORT after ${ELAPSED}s. Check that it is pushed and that the verify workflow ran for it." >&2

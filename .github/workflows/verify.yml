@@ -11,7 +11,11 @@ name: macverify
 #     contents: write
 #   jobs:
 #     verify:
-#       uses: RorySlingo/mac-verify/.github/workflows/verify.yml@main
+#       uses: RorySlingo/mac-verify/.github/workflows/verify.yml@<commit> # v0.1.0
+#
+# Pin to the full commit hash of a release tag, not to main: anyone who could push
+# to main would otherwise run code in your CI. The release's tool-ref default below
+# names the same tag, so the workflow and the macverify binary always match.
 #
 # Results land in three places: the job summary, an artifact named macverify-<sha>,
 # and the macverify-results branch at results/<sha>/, which agents read with git alone.
@@ -38,8 +42,9 @@ on:
         type: string
         default: RorySlingo/mac-verify
       tool-ref:
+        description: Ref of mac-verify to build macverify from. Each release sets this to its own tag.
         type: string
-        default: main
+        default: v0.1.0
       publish-results:
         description: Push results to the macverify-results branch. Needs contents write permission.
         type: boolean
@@ -59,10 +64,10 @@ jobs:
       group: macverify-${{ github.repository }}-${{ github.ref }}
       cancel-in-progress: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check out macverify
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ inputs.tool-repository }}
           ref: ${{ inputs.tool-ref }}
@@ -73,7 +78,7 @@ jobs:
         run: sudo xcode-select -s "/Applications/Xcode_${{ inputs.xcode }}.app"
 
       - name: Cache macverify build
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .macverify/tool/.build
           key: macverify-tool-${{ runner.os }}-${{ hashFiles('.macverify/tool/Package.swift', '.macverify/tool/Sources/**') }}
@@ -88,7 +93,7 @@ jobs:
           fi
 
       - name: Restore DerivedData
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .macverify/DerivedData
           key: macverify-dd-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}
@@ -114,7 +119,7 @@ jobs:
 
       - name: Upload outputs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macverify-${{ github.sha }}
           path: |

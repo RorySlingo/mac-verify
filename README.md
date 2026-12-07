@@ -61,8 +61,10 @@ git push ───────────────────▶ macverify 
      contents: write
    jobs:
      verify:
-       uses: RorySlingo/mac-verify/.github/workflows/verify.yml@main
+       uses: RorySlingo/mac-verify/.github/workflows/verify.yml@<commit> # v0.1.0
    ```
+
+   Replace `<commit>` with the full commit hash of the release tag (`git ls-remote https://github.com/RorySlingo/mac-verify refs/tags/v0.1.0`). Never point it at `main`: whoever can push to `main` could then run code in every app repository's CI. Each release's workflow builds `macverify` from its own tag, so the two always match.
 
    Inputs: `config`, `command` (`all`, `build`, `test`, `run`), `runner`, `xcode`, `tool-ref`, `publish-results`.
 
@@ -72,6 +74,12 @@ git push ───────────────────▶ macverify 
 
 If this repository is private, calling its workflow from another repository needs Settings → Actions → General → Access → "Accessible from repositories owned by the user". Checking out the tool inside that workflow also needs it to be readable: making mac-verify public is the simplest route.
 
+## Releases and supply chain
+
+- Every third-party action is pinned to a full commit hash, with its version in a comment. Dependabot (`.github/dependabot.yml`) opens a pull request when one has a new release.
+- To release: make sure `selftest` passes on `main`, set the `tool-ref` default in `.github/workflows/verify.yml` to the new tag, commit, then tag that commit (`git tag v0.2.0 && git push origin v0.2.0`). App repositories move to it by changing their pinned hash.
+- Protect the repository under Settings → Rules → Rulesets: on `main`, block force pushes and deletion; on tags `v*`, block updates and deletion, so a released tag can never be moved.
+
 ## The agent loop
 
 ```bash
@@ -79,7 +87,9 @@ git push -u origin HEAD
 scripts/mv-wait            # blocks until results for HEAD exist; run it in the background
 ```
 
-`mv-wait` exits 0 when verification succeeded, 1 when it failed, 2 on a verifier error and 3 on timeout. It prints `summary.md` and leaves everything in `.macverify/results/<sha>/`. It uses only `git fetch`, so it works in sessions where the GitHub CLI has no token.
+`mv-wait` exits 0 when verification succeeded, 1 when it failed, 2 on a verifier or CI error and 3 on timeout. It prints `summary.md` and leaves everything in `.macverify/results/<sha>/`. Results come over `git fetch`, so it works in sessions where the GitHub CLI has no token.
+
+When CI dies before it can publish (at checkout, say), mv-wait notices through the GitHub Actions API, which needs no token for public repositories, and prints the failed jobs and steps with a link to the logs instead of waiting out its timeout.
 
 ## Running macverify yourself
 
@@ -96,7 +106,7 @@ swift build -c release
 
 - `swift test` covers the parsers, the simulator picker and the summary, and runs on Linux and macOS.
 - `.github/workflows/selftest.yml` runs `macverify` against `Fixtures/SampleApp` on a real macOS runner three ways: the healthy app must pass, with tests and a launch screenshot; a compile error copied in from `Fixtures/Broken` must be reported at `Sources/BrokenCode.swift:4`; a failing test must be reported at `Tests/FailingTests.swift:8`.
-- `scripts/publish-results` and `scripts/mv-wait` were exercised against a local git remote, including four concurrent publishers.
+- `scripts/publish-results` and `scripts/mv-wait` were exercised against a local git remote, including four concurrent publishers, and mv-wait's CI-failure report against a real failed run.
 
 ## Roadmap
 

@@ -11,7 +11,8 @@ permissions:
 
 jobs:
   verify:
-    uses: RorySlingo/mac-verify/.github/workflows/verify.yml@main
+    # Pin to the full commit hash of a mac-verify release tag (see its README), never to main.
+    uses: RorySlingo/mac-verify/.github/workflows/verify.yml@COMMIT_OF_v0.1.0 # v0.1.0
     # with:
     #   config: .macverify.json
     #   command: all
